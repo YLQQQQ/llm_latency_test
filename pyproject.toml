@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-latency-profiler"
+version = "0.1.0"
+description = "Local transformer inference latency profiler with per-layer timing"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "torch>=2.2.0",
+  "transformers>=4.45.0",
+  "sentencepiece>=0.2.0",
+  "safetensors>=0.4.3",
+]
+
+[project.scripts]
+llm-latency-profiler = "llm_latency_profiler.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
