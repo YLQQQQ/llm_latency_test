@@ -18,6 +18,16 @@ class LayerRef:
     module: nn.Module
 
 
+KV_ATTENTION_CANDIDATE_NAMES: tuple[str, ...] = (
+    "attn",
+    "self_attn",
+    "attention",
+    "self_attention",
+    "decoder_attn",
+    "cross_attn",
+)
+
+
 def resolve_device(device_name: str) -> torch.device:
     normalized = device_name.lower().strip()
     if normalized == "auto":
@@ -201,3 +211,33 @@ def resolve_transformer_blocks(model: nn.Module) -> list[LayerRef]:
         "Unable to resolve transformer blocks from this model. "
         "Supported layouts include transformer.h, transformer.layers, gpt_neox.layers, model.layers, and decoder.layers."
     )
+
+
+def resolve_kv_attention_modules(model: nn.Module, layer_refs: Sequence[LayerRef]) -> list[LayerRef]:
+    resolved: list[LayerRef] = []
+
+    for layer_ref in layer_refs:
+        matched_name: str | None = None
+        matched_module: nn.Module | None = None
+
+        for child_name, child_module in layer_ref.module.named_modules():
+            if not child_name:
+                continue
+            last_segment = child_name.rsplit(".", 1)[-1]
+            if last_segment in KV_ATTENTION_CANDIDATE_NAMES:
+                matched_name = child_name
+                matched_module = child_module
+                break
+
+        if matched_name is None or matched_module is None:
+            continue
+
+        resolved.append(
+            LayerRef(
+                index=layer_ref.index,
+                name=f"{layer_ref.name}.{matched_name}",
+                module=matched_module,
+            )
+        )
+
+    return resolved

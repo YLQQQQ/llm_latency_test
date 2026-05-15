@@ -17,4 +17,5 @@ class BenchmarkConfig:
     hf_endpoint: str | None = "https://hf-mirror.com"
     local_files_only: bool = False
     cache_dir: str | None = None
+    profile_kv_cache: bool = True
     warmup: bool = True

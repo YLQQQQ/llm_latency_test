@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from .benchmark import BenchmarkConfig, run_benchmark
-from .reporting import format_benchmark_result, save_benchmark_result
+from .reporting import build_default_result_path, format_benchmark_result, save_benchmark_result
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -56,6 +56,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional Hugging Face cache directory to use for model and tokenizer files.",
     )
     parser.add_argument(
+        "--no-profile-kv-cache",
+        action="store_true",
+        help="Disable per-layer KV cache timing on attention modules.",
+    )
+    parser.add_argument(
         "--no-warmup",
         action="store_true",
         help="Skip the unprofiled warmup pass before measurement.",
@@ -81,15 +86,16 @@ def main() -> None:
         hf_endpoint=args.hf_endpoint,
         local_files_only=args.local_files_only,
         cache_dir=args.cache_dir,
+        profile_kv_cache=not args.no_profile_kv_cache,
         warmup=not args.no_warmup,
     )
 
     result = run_benchmark(config)
     print(format_benchmark_result(result))
 
-    if args.output:
-        path = save_benchmark_result(result, Path(args.output))
-        print(f"\nSaved JSON result to: {path}")
+    output_path = Path(args.output) if args.output else build_default_result_path()
+    path = save_benchmark_result(result, output_path)
+    print(f"\nSaved JSON result to: {path}")
 
 
 if __name__ == "__main__":

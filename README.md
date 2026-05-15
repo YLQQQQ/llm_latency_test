@@ -40,6 +40,8 @@ pip install -e .
 
 如果你在仓库根目录直接运行，这个工程已经支持不先安装就启动 CLI：
 
+python -m llm_latency_profiler.cli
+
 ```powershell
 python -m llm_latency_profiler.cli --model Qwen/Qwen2.5-0.5B-Instruct --device cuda --dtype float16 --max-new-tokens 16 --output results.json
 ```

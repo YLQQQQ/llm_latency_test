@@ -10,7 +10,14 @@ from typing import Sequence
 import torch
 
 from .config import BenchmarkConfig
-from .model_utils import LayerRef, load_causal_lm, load_tokenizer, resolve_device, resolve_transformer_blocks
+from .model_utils import (
+    LayerRef,
+    load_causal_lm,
+    load_tokenizer,
+    resolve_device,
+    resolve_kv_attention_modules,
+    resolve_transformer_blocks,
+)
 from .profiler import LayerCall, LayerSummary, TransformerBlockProfiler, summarize_layer_calls
 
 
@@ -150,7 +157,10 @@ def run_benchmark(config: BenchmarkConfig) -> BenchmarkResult:
         cache_dir=config.cache_dir,
     )
     layer_refs = resolve_transformer_blocks(model)
-    profiler = TransformerBlockProfiler(layer_refs, device)
+    kv_attention_refs: list[LayerRef] = []
+    if config.profile_kv_cache:
+        kv_attention_refs = resolve_kv_attention_modules(model, layer_refs)
+    profiler = TransformerBlockProfiler(layer_refs, kv_attention_refs, device)
     profiler.attach()
 
     input_ids, attention_mask = _encode_prompt(tokenizer, config.prompt, device)

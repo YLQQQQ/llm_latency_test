@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
+from datetime import timedelta
+from datetime import timezone
 from pathlib import Path
 from typing import Sequence
 
@@ -50,7 +53,17 @@ def format_benchmark_result(result: BenchmarkResult) -> str:
     lines.append(result.generated_text)
     lines.append("")
 
-    headers = ["Layer", "Prefill ms", "Decode total ms", "Decode avg ms", "Decode max ms", "Calls"]
+    headers = [
+        "Layer",
+        "Prefill ms",
+        "Decode total ms",
+        "Decode avg ms",
+        "Decode max ms",
+        "KV total ms",
+        "KV read ms",
+        "KV write ms",
+        "Calls",
+    ]
     rows = [
         [
             summary.layer_name,
@@ -58,12 +71,22 @@ def format_benchmark_result(result: BenchmarkResult) -> str:
             f"{summary.decode_total_ms:.3f}",
             f"{summary.decode_avg_ms:.3f}",
             f"{summary.decode_max_ms:.3f}",
+            f"{summary.kv_cache_total_ms:.3f}",
+            f"{summary.kv_read_total_ms:.3f}",
+            f"{summary.kv_write_total_ms:.3f}",
             str(summary.call_count),
         ]
         for summary in result.layer_summaries
     ]
     lines.append(_format_table(headers, rows) if rows else "No layer records were captured.")
     return "\n".join(lines)
+
+
+def build_default_result_path(results_dir: str | Path = "results", now: datetime | None = None) -> Path:
+    beijing_tz = timezone(timedelta(hours=8))
+    current_time = now or datetime.now(beijing_tz)
+    filename = f"results_{current_time.month}_{current_time.day}_{current_time:%H_%M}.json"
+    return Path(results_dir) / filename
 
 
 def save_benchmark_result(result: BenchmarkResult, output_path: str | Path) -> Path:

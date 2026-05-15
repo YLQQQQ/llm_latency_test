@@ -17,6 +17,7 @@ __all__ = [
     "TransformerBlockProfiler",
     "load_causal_lm",
     "load_tokenizer",
+    "resolve_kv_attention_modules",
     "resolve_transformer_blocks",
     "run_benchmark",
     "summarize_layer_calls",
